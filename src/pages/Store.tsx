@@ -129,8 +129,7 @@ const Store = () => {
               const firstPaperIndex = displayCategories.findIndex(
                 c => typeof c.title === 'string' && c.title.toLowerCase().includes('papéis de parede')
               );
-              return (
-            {displayCategories.map((category, idx) => (
+              return displayCategories.map((category, idx) => (
               <div key={idx} className="mb-16">
                   {typeof category.title === 'string' && category.title.toLowerCase().includes('papéis de parede') ? (
                     idx === firstPaperIndex ? (
@@ -184,8 +183,7 @@ const Store = () => {
                   ))}
                 </div>
               </div>
-            ))}
-              );
+            ));
             })()}
 
             {/* Catalog Banner */}
