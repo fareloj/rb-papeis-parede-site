@@ -1,0 +1,276 @@
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { Button } from '../components/ui/Button';
+import { X, ZoomIn, ChevronLeft, ChevronRight } from 'lucide-react';
+
+interface Category {
+  id: string;
+  nome: string;
+  slug: string;
+}
+
+interface Project {
+  id: string;
+  titulo: string;
+  descricao: string;
+  categoria_id: string;
+  url_imagem: string;
+}
+
+// Fallback data with real images from user
+const FALLBACK_PROJECTS = [
+  {
+    id: '1',
+    titulo: 'Sala de Estar Sofisticada',
+    descricao: 'Instalação de papel de parede com textura refinada, trazendo elegância ao ambiente.',
+    categoria_slug: 'sala',
+    url_imagem: '/portfolio/sala.jpeg'
+  },
+  {
+    id: '3',
+    titulo: 'Banheiro Lavabo',
+    descricao: 'Acabamento perfeito em cantos e recortes.',
+    categoria_slug: 'banheiro',
+    url_imagem: '/portfolio/lavabo.jpeg'
+  },
+  {
+    id: '5',
+    titulo: 'Decoração Infantil',
+    descricao: 'Papel de parede temático instalado com cuidado.',
+    categoria_slug: 'quarto',
+    url_imagem: '/portfolio/quartoIF.jpeg'
+  },
+  {
+    id: '7',
+    titulo: 'Hall de Entrada',
+    descricao: 'Primeira impressão marcante com papel de parede premium.',
+    categoria_slug: 'sala',
+    url_imagem: '/portfolio/hall.jpeg'
+  },
+  {
+    id: '11',
+    titulo: 'Banheiro Comercial',
+    descricao: 'Valorização do espaço comercial com design arrojado.',
+    categoria_slug: 'comercial',
+    url_imagem: '/portfolio/banheiro-comer.jpeg'
+  }
+];
+
+// Additional gallery photos for "See More"
+const GALLERY_PHOTOS = [
+  '/portfolio/1.jpeg',
+  '/portfolio/2.jpeg',
+  '/portfolio/3.jpeg',
+  '/portfolio/4.jpeg',
+  '/portfolio/5.jpeg',
+  '/portfolio/6.jpeg',
+  '/portfolio/7.jpeg',
+  '/portfolio/8.jpeg',
+  '/portfolio/9.jpeg',
+  '/portfolio/10.jpeg',
+  '/portfolio/11.jpeg'
+];
+
+const Portfolio = () => {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [isGalleryMode, setIsGalleryMode] = useState(false);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      
+      // Fetch projects with their images
+      const { data: projectsData, error: projectsError } = await supabase
+        .from('projetos')
+        .select(`
+          *,
+          imagens_projetos (
+            url_imagem,
+            principal
+          )
+        `)
+        .eq('ativo', true);
+
+      if (projectsError) throw projectsError;
+
+      // Transform data to match display format
+      const formattedProjects = projectsData?.map(p => ({
+        id: p.id,
+        titulo: p.titulo,
+        descricao: p.descricao,
+        categoria_id: p.categoria_id,
+        // Get first image or principal image
+        url_imagem: p.imagens_projetos?.find((img: any) => img.principal)?.url_imagem || 
+                   p.imagens_projetos?.[0]?.url_imagem || 
+                   'https://via.placeholder.com/400x300?text=Sem+Imagem'
+      })) || [];
+
+      setProjects(formattedProjects);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Merge database projects with fallback if database is empty
+  const displayProjects = projects.length > 0 ? projects : FALLBACK_PROJECTS.map(p => ({
+    ...p,
+    categoria_id: 'unknown'
+  }));
+
+  // Create full list of images for the slider
+  const allImages = [
+    ...displayProjects.map(p => p.url_imagem),
+    ...GALLERY_PHOTOS
+  ];
+
+  const handlePrevImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (selectedImageIndex !== null) {
+      setSelectedImageIndex((selectedImageIndex - 1 + allImages.length) % allImages.length);
+    }
+  };
+
+  const handleNextImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (selectedImageIndex !== null) {
+      setSelectedImageIndex((selectedImageIndex + 1) % allImages.length);
+    }
+  };
+
+  return (
+    <div className="bg-gray-50 min-h-screen">
+      {/* Header */}
+      <div className="bg-blue-900 text-white py-20">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-4xl font-bold mb-4">Nosso Portfolio</h1>
+          <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+            Confira alguns de nossos trabalhos realizados e inspire-se para seu próximo projeto conosco.
+          </p>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-12">
+        {/* Projects Grid */}
+        {loading ? (
+          <div className="flex justify-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-800"></div>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {displayProjects.map((project, index) => (
+                <div key={project.id} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                  <div 
+                    className="relative overflow-hidden h-64 cursor-pointer"
+                    onClick={() => {
+                      setSelectedImageIndex(index);
+                      setIsGalleryMode(false);
+                    }}
+                  >
+                    <img 
+                      src={project.url_imagem} 
+                      alt={project.titulo}
+                      className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <div className="text-white flex flex-col items-center gap-2">
+                        <ZoomIn className="w-8 h-8" />
+                        <span className="font-medium">Ver Foto</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-6">
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{project.titulo}</h3>
+                    <p className="text-gray-600 line-clamp-2">{project.descricao}</p>
+                    <a 
+                      href={`https://wa.me/5511973920342?text=Olá, Robson! Gostaria de mais detalhes sobre o projeto: ${project.titulo}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-block"
+                    >
+                      <Button variant="outline" className="w-full text-blue-800 border-blue-800 hover:bg-blue-50">
+                        Consultar Projeto
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            <div className="flex justify-center mt-12">
+              <Button 
+                onClick={() => {
+                  setSelectedImageIndex(displayProjects.length);
+                  setIsGalleryMode(true);
+                }}
+                className="bg-blue-800 hover:bg-blue-900 text-white px-8 py-3 rounded-full font-bold transition-all shadow-lg flex items-center gap-2"
+              >
+                <ZoomIn className="w-5 h-5" />
+                Ver Mais Fotos na Galeria
+              </Button>
+            </div>
+
+            {projects.length === 0 && !loading && (
+              <></>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Image Modal / Gallery Slider */}
+      {selectedImageIndex !== null && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 md:p-10"
+          onClick={() => setSelectedImageIndex(null)}
+        >
+          <button 
+            className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors z-[60] bg-black/50 p-2 rounded-full"
+            onClick={() => setSelectedImageIndex(null)}
+          >
+            <X className="w-8 h-8" />
+          </button>
+
+          {/* Navigation Arrows */}
+          <button 
+            className="absolute left-4 md:left-8 text-white hover:text-blue-400 transition-colors z-[60] bg-black/50 p-3 rounded-full"
+            onClick={handlePrevImage}
+          >
+            <ChevronLeft className="w-8 h-8 md:w-10 md:h-10" />
+          </button>
+
+          <button 
+            className="absolute right-4 md:right-8 text-white hover:text-blue-400 transition-colors z-[60] bg-black/50 p-3 rounded-full"
+            onClick={handleNextImage}
+          >
+            <ChevronRight className="w-8 h-8 md:w-10 md:h-10" />
+          </button>
+
+          <div className="relative max-w-5xl w-full h-full flex flex-col items-center justify-center gap-4">
+            <img 
+              src={allImages[selectedImageIndex]} 
+              alt={`Foto ${selectedImageIndex + 1}`} 
+              className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl select-none"
+              onClick={(e) => e.stopPropagation()}
+            />
+            
+            <div className="text-white text-center bg-black/50 px-6 py-2 rounded-full">
+              <span className="font-medium">
+                {selectedImageIndex + 1} / {allImages.length}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Portfolio;

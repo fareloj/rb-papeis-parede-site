@@ -1,0 +1,301 @@
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Mail, MapPin, Phone, CheckCircle, MessageCircle } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { Button } from '../components/ui/Button';
+
+// Form validation schema
+const contactSchema = z.object({
+  nome: z.string().min(3, 'Nome deve ter pelo menos 3 caracteres'),
+  email: z.string().email('Email inválido'),
+  telefone: z.string().min(10, 'Telefone inválido'),
+  tipo_servico: z.string().min(1, 'Selecione um tipo de serviço'),
+  metragem: z.string().optional(),
+  mensagem: z.string().min(10, 'Mensagem deve ter pelo menos 10 caracteres'),
+});
+
+type ContactFormData = z.infer<typeof contactSchema>;
+
+const Contact = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [emailDispatchError, setEmailDispatchError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const whatsappNumber = '5511973920342';
+  const contactEmail = 'contato@rbpapeis.com.br';
+
+  const { register, handleSubmit, formState: { errors }, reset } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+  });
+
+  const onSubmit = async (data: ContactFormData) => {
+    setError(null);
+    setIsSubmitting(true);
+    setEmailDispatchError(false);
+
+    try {
+      const { error: insertError } = await supabase.from('orcamentos').insert([
+        {
+          nome_cliente: data.nome,
+          email_cliente: data.email,
+          telefone_cliente: data.telefone,
+          mensagem: `[Serviço: ${data.tipo_servico}] ${data.mensagem}`,
+          metragem: data.metragem ? parseFloat(data.metragem) : null,
+          status: 'pendente',
+        },
+      ]);
+
+      if (insertError) throw insertError;
+
+      try {
+        const { error: functionError } = await supabase.functions.invoke('send-contact-email', {
+          body: {
+            nome: data.nome,
+            email: data.email,
+            telefone: data.telefone,
+            tipo_servico: data.tipo_servico,
+            metragem: data.metragem ?? null,
+            mensagem: data.mensagem,
+          },
+        });
+
+        if (functionError) {
+          setEmailDispatchError(true);
+        }
+      } catch {
+        setEmailDispatchError(true);
+      }
+
+      setIsSuccess(true);
+      reset();
+      
+      // Reset success message after 5 seconds
+      setTimeout(() => setIsSuccess(false), 5000);
+    } catch (err) {
+      console.error('Error sending contact message:', err);
+      const rawMessage = typeof (err as any)?.message === 'string' ? (err as any).message : '';
+      const msg = rawMessage.toLowerCase();
+
+      if (msg.includes('relation') && msg.includes('orcamentos') && msg.includes('does not exist')) {
+        setError('O sistema de contato ainda não foi configurado no servidor. Por favor, chame no WhatsApp.');
+      } else if (msg.includes('invalid jwt') || msg.includes('jwt')) {
+        setError('O sistema de envio ainda não está liberado no servidor. Por favor, chame no WhatsApp.');
+      } else if (msg.includes('failed to fetch') || msg.includes('network')) {
+        setError('Sem conexão com o servidor no momento. Tente novamente ou chame no WhatsApp.');
+      } else {
+        setError('Ocorreu um erro ao enviar sua solicitação. Tente novamente ou chame no WhatsApp.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="bg-gray-50 min-h-screen">
+      {/* Hero Header */}
+      <div className="bg-blue-900 text-white py-20">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-4xl font-bold mb-4">Entre em Contato</h1>
+          <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+            Estamos prontos para atender seu projeto. Solicite um orçamento ou tire suas dúvidas.
+          </p>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          {/* Contact Info */}
+          <div>
+            <h2 className="text-2xl font-bold text-blue-800 mb-8">Informações de Contato</h2>
+            
+            <div className="space-y-8">
+              <div className="flex items-start gap-4">
+                <div className="bg-white p-3 rounded-full shadow-sm">
+                  <Phone className="w-6 h-6 text-amber-500" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Telefone / WhatsApp</h3>
+                  <a
+                    className="text-gray-600 hover:text-blue-800"
+                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Olá, Robson! Gostaria de falar com você.')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    (11) 97392-0342
+                  </a>
+                  <p className="text-sm text-gray-500 mt-1">Segunda a Sexta: 9h às 18h</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="bg-white p-3 rounded-full shadow-sm">
+                  <Mail className="w-6 h-6 text-amber-500" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Email</h3>
+                  <p className="text-gray-600">{contactEmail}</p>
+                  <p className="text-sm text-gray-500 mt-1">Respondemos em até 24h</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="bg-white p-3 rounded-full shadow-sm">
+                  <MapPin className="w-6 h-6 text-amber-500" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Localização</h3>
+                  <p className="text-gray-600">São Paulo - SP</p>
+                  <p className="text-sm text-gray-500 mt-1">Atendemos toda a região metropolitana</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-10">
+              <a
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Olá, Robson! Gostaria de solicitar um orçamento.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button className="w-full flex items-center justify-center gap-2">
+                  <MessageCircle className="w-4 h-4" />
+                  Falar no WhatsApp (Recomendado)
+                </Button>
+              </a>
+              <p className="text-sm text-gray-500 mt-3">
+                Atendimento mais rápido via WhatsApp. Se preferir, você também pode enviar a solicitação pelo formulário ao lado.
+              </p>
+            </div>
+
+            {/* Map Placeholder */}
+            <div className="mt-12 bg-gray-200 rounded-xl h-64 w-full flex items-center justify-center">
+              <p className="text-gray-500 flex items-center gap-2">
+                <MapPin className="w-5 h-5" />
+                Mapa de Localização (Google Maps Integration)
+              </p>
+            </div>
+          </div>
+
+          {/* Contact Form */}
+          <div className="bg-white p-8 rounded-xl shadow-md">
+            <h2 className="text-2xl font-bold text-blue-800 mb-6">Solicitar Orçamento</h2>
+            
+            {isSuccess ? (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
+                <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                <h3 className="text-xl font-bold text-green-800 mb-2">Mensagem enviada!</h3>
+                <p className="text-green-700">
+                  Recebemos sua solicitação com sucesso. Em breve entraremos em contato.
+                </p>
+                {emailDispatchError && (
+                  <p className="text-sm text-green-800/80 mt-3">
+                    Observação: no momento, o envio automático por email pode estar indisponível. Sua solicitação foi registrada normalmente.
+                  </p>
+                )}
+                <Button 
+                  variant="outline" 
+                  className="mt-6"
+                  onClick={() => setIsSuccess(false)}
+                >
+                  Enviar nova mensagem
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                    <input
+                      {...register('nome')}
+                      type="text"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                      placeholder="Seu nome"
+                    />
+                    {errors.nome && <p className="mt-1 text-sm text-red-500">{errors.nome.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input
+                      {...register('email')}
+                      type="email"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                      placeholder="seu@email.com"
+                    />
+                    {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Telefone / WhatsApp</label>
+                    <input
+                      {...register('telefone')}
+                      type="tel"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                      placeholder="(11) 99999-9999"
+                    />
+                    {errors.telefone && <p className="mt-1 text-sm text-red-500">{errors.telefone.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Metragem Aproximada (m²)</label>
+                    <input
+                      {...register('metragem')}
+                      type="number"
+                      step="0.01"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                      placeholder="Ex: 15"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Serviço</label>
+                  <select
+                    {...register('tipo_servico')}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors bg-white"
+                  >
+                    <option value="">Selecione uma opção</option>
+                    <option value="residencial">Instalação Residencial</option>
+                    <option value="comercial">Instalação Comercial</option>
+                    <option value="personalizado">Papel Personalizado</option>
+                    <option value="outro">Outro</option>
+                  </select>
+                  {errors.tipo_servico && <p className="mt-1 text-sm text-red-500">{errors.tipo_servico.message}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Mensagem</label>
+                  <textarea
+                    {...register('mensagem')}
+                    rows={4}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                    placeholder="Descreva seu projeto ou dúvida..."
+                  ></textarea>
+                  {errors.mensagem && <p className="mt-1 text-sm text-red-500">{errors.mensagem.message}</p>}
+                </div>
+
+                {error && (
+                  <div className="p-3 bg-red-50 text-red-700 text-sm rounded-md">
+                    {error}
+                  </div>
+                )}
+
+                <Button 
+                  type="submit" 
+                  className="w-full flex items-center justify-center gap-2"
+                  disabled={isSubmitting}
+                >
+                  <Mail className="w-4 h-4" />
+                  {isSubmitting ? 'Enviando...' : 'Enviar por Email'}
+                </Button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Contact;
