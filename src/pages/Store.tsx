@@ -125,11 +125,24 @@ const Store = () => {
           </div>
         ) : (
           <>
+            {(() => {
+              const firstPaperIndex = displayCategories.findIndex(
+                c => typeof c.title === 'string' && c.title.toLowerCase().includes('papéis de parede')
+              );
+              return (
             {displayCategories.map((category, idx) => (
               <div key={idx} className="mb-16">
-                <h2 className="text-2xl font-bold text-gray-900 mb-8 border-l-4 border-blue-800 pl-4">
-                  {category.title}
-                </h2>
+                  {typeof category.title === 'string' && category.title.toLowerCase().includes('papéis de parede') ? (
+                    idx === firstPaperIndex ? (
+                      <h2 className="text-3xl font-bold text-gray-900 mb-10 border-l-4 border-blue-800 pl-4">
+                        papeis de parede
+                      </h2>
+                    ) : null
+                  ) : (
+                    <h2 className="text-2xl font-bold text-gray-900 mb-8 border-l-4 border-blue-800 pl-4">
+                      {category.title}
+                    </h2>
+                  )}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {category.products.map((product: any) => (
                     <div key={product.id} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
@@ -172,6 +185,8 @@ const Store = () => {
                 </div>
               </div>
             ))}
+              );
+            })()}
 
             {/* Catalog Banner */}
             <div className="mt-8 bg-amber-50 rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 border border-amber-100">
