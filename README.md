@@ -27,6 +27,9 @@ Pré-requisitos:
    - `supabase functions deploy send-contact-email`
 
 Observação: se a function não estiver deployada ou sem secrets, o site continua registrando o orçamento e mostra um aviso de que o email pode estar indisponível.
+## visualização do site
+- mudei mais umas coisas no site:
+https://rbpapeisdeparede.vercel.app/
 
 ## Stack
 
