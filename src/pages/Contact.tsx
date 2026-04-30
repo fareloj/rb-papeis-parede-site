@@ -2,8 +2,14 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Mail, MapPin, Phone, CheckCircle, MessageCircle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import {
+  ChatBubbleLeftRightIcon,
+  CheckCircleIcon,
+  EnvelopeIcon,
+  MapPinIcon,
+  PhoneIcon,
+} from '@heroicons/react/24/solid';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { Button } from '../components/ui/Button';
 
 // Form validation schema
@@ -34,6 +40,12 @@ const Contact = () => {
     setError(null);
     setIsSubmitting(true);
     setEmailDispatchError(false);
+
+    if (!supabase) {
+      setIsSubmitting(false);
+      setError('O sistema de contato ainda não foi configurado no servidor local. Por favor, chame no WhatsApp.');
+      return;
+    }
 
     try {
       const { error: insertError } = await supabase.from('orcamentos').insert([
@@ -93,12 +105,13 @@ const Contact = () => {
   };
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 min-h-screen text-[15px] text-slate-700">
       {/* Hero Header */}
-      <div className="bg-blue-900 text-white py-20">
+      <div className="bg-blue-950 text-white py-16 sm:py-20">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold mb-4">Entre em Contato</h1>
-          <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-300">Contato</p>
+          <h1 className="text-3xl font-bold mb-4 sm:text-4xl">Solicite seu orçamento</h1>
+          <p className="text-base leading-7 text-blue-100 max-w-2xl mx-auto sm:text-lg">
             Estamos prontos para atender seu projeto. Solicite um orçamento ou tire suas dúvidas.
           </p>
         </div>
@@ -112,8 +125,8 @@ const Contact = () => {
             
             <div className="space-y-8">
               <div className="flex items-start gap-4">
-                <div className="bg-white p-3 rounded-full shadow-sm">
-                  <Phone className="w-6 h-6 text-amber-500" />
+                <div className="bg-white p-3 rounded-md shadow-sm">
+                  <PhoneIcon className="w-6 h-6 text-amber-500" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900">Telefone / WhatsApp</h3>
@@ -130,8 +143,8 @@ const Contact = () => {
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="bg-white p-3 rounded-full shadow-sm">
-                  <Mail className="w-6 h-6 text-amber-500" />
+                <div className="bg-white p-3 rounded-md shadow-sm">
+                  <EnvelopeIcon className="w-6 h-6 text-amber-500" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900">Email</h3>
@@ -141,8 +154,8 @@ const Contact = () => {
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="bg-white p-3 rounded-full shadow-sm">
-                  <MapPin className="w-6 h-6 text-amber-500" />
+                <div className="bg-white p-3 rounded-md shadow-sm">
+                  <MapPinIcon className="w-6 h-6 text-amber-500" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900">Localização</h3>
@@ -158,8 +171,8 @@ const Contact = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Button className="w-full flex items-center justify-center gap-2">
-                  <MessageCircle className="w-4 h-4" />
+                <Button variant="whatsapp" className="w-full flex items-center justify-center gap-2">
+                  <ChatBubbleLeftRightIcon className="w-4 h-4" />
                   Falar no WhatsApp (Recomendado)
                 </Button>
               </a>
@@ -168,22 +181,23 @@ const Contact = () => {
               </p>
             </div>
 
-            {/* Map Placeholder */}
-            <div className="mt-12 bg-gray-200 rounded-xl h-64 w-full flex items-center justify-center">
-              <p className="text-gray-500 flex items-center gap-2">
-                <MapPin className="w-5 h-5" />
-                Mapa de Localização (Google Maps Integration)
-              </p>
+            <div className="mt-12 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="font-semibold text-gray-900">Como agilizar o atendimento</h3>
+              <ul className="mt-4 space-y-3 text-sm text-gray-600">
+                <li>Envie fotos da parede ou do ambiente.</li>
+                <li>Informe largura e altura aproximadas.</li>
+                <li>Conte se já tem o papel comprado ou se precisa de indicação.</li>
+              </ul>
             </div>
           </div>
 
           {/* Contact Form */}
-          <div className="bg-white p-8 rounded-xl shadow-md">
-            <h2 className="text-2xl font-bold text-blue-800 mb-6">Solicitar Orçamento</h2>
+          <div className="bg-white p-8 rounded-lg border border-slate-200 shadow-md">
+            <h2 className="text-2xl font-bold text-blue-900 mb-6">Solicitar orçamento</h2>
             
             {isSuccess ? (
               <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
-                <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                <CheckCircleIcon className="w-12 h-12 text-green-500 mx-auto mb-4" />
                 <h3 className="text-xl font-bold text-green-800 mb-2">Mensagem enviada!</h3>
                 <p className="text-green-700">
                   Recebemos sua solicitação com sucesso. Em breve entraremos em contato.
@@ -281,12 +295,18 @@ const Contact = () => {
                   </div>
                 )}
 
+                {!isSupabaseConfigured && (
+                  <div className="p-3 bg-amber-50 text-amber-800 text-sm rounded-md">
+                    Formulário indisponível no ambiente local sem as chaves do Supabase. Use o WhatsApp para solicitar orçamento.
+                  </div>
+                )}
+
                 <Button 
                   type="submit" 
                   className="w-full flex items-center justify-center gap-2"
                   disabled={isSubmitting}
                 >
-                  <Mail className="w-4 h-4" />
+                  <EnvelopeIcon className="w-4 h-4" />
                   {isSubmitting ? 'Enviando...' : 'Enviar por Email'}
                 </Button>
               </form>

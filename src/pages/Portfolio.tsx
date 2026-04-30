@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Button } from '../components/ui/Button';
-import { X, ZoomIn, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MagnifyingGlassPlusIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/solid';
 
 interface Category {
   id: string;
@@ -82,6 +87,11 @@ const Portfolio = () => {
   }, []);
 
   const fetchData = async () => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       
@@ -146,12 +156,13 @@ const Portfolio = () => {
   };
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 min-h-screen text-[15px] text-slate-700">
       {/* Header */}
-      <div className="bg-blue-900 text-white py-20">
+      <div className="bg-blue-950 text-white py-16 sm:py-20">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold mb-4">Nosso Portfolio</h1>
-          <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-300">Portfólio</p>
+          <h1 className="text-3xl font-bold mb-4 sm:text-4xl">Ambientes transformados</h1>
+          <p className="text-base leading-7 text-blue-100 max-w-2xl mx-auto sm:text-lg">
             Confira alguns de nossos trabalhos realizados e inspire-se para seu próximo projeto conosco.
           </p>
         </div>
@@ -167,7 +178,7 @@ const Portfolio = () => {
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {displayProjects.map((project, index) => (
-                <div key={project.id} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                <div key={project.id} className="bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 group">
                   <div 
                     className="relative overflow-hidden h-64 cursor-pointer"
                     onClick={() => {
@@ -182,7 +193,7 @@ const Portfolio = () => {
                     />
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                       <div className="text-white flex flex-col items-center gap-2">
-                        <ZoomIn className="w-8 h-8" />
+                        <MagnifyingGlassPlusIcon className="w-8 h-8" />
                         <span className="font-medium">Ver Foto</span>
                       </div>
                     </div>
@@ -196,8 +207,8 @@ const Portfolio = () => {
                       rel="noopener noreferrer"
                       className="mt-4 inline-block"
                     >
-                      <Button variant="outline" className="w-full text-blue-800 border-blue-800 hover:bg-blue-50">
-                        Consultar Projeto
+                      <Button variant="whatsapp" className="w-full">
+                        Consultar projeto
                       </Button>
                     </a>
                   </div>
@@ -211,10 +222,10 @@ const Portfolio = () => {
                   setSelectedImageIndex(displayProjects.length);
                   setIsGalleryMode(true);
                 }}
-                className="bg-blue-800 hover:bg-blue-900 text-white px-8 py-3 rounded-full font-bold transition-all shadow-lg flex items-center gap-2"
+                className="bg-blue-800 hover:bg-blue-900 text-white px-8 py-3 font-bold transition-all shadow-lg flex items-center gap-2"
               >
-                <ZoomIn className="w-5 h-5" />
-                Ver Mais Fotos na Galeria
+                <MagnifyingGlassPlusIcon className="w-5 h-5" />
+                Ver mais fotos na galeria
               </Button>
             </div>
 
@@ -232,25 +243,25 @@ const Portfolio = () => {
           onClick={() => setSelectedImageIndex(null)}
         >
           <button 
-            className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors z-[60] bg-black/50 p-2 rounded-full"
+            className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors z-[60] bg-black/50 p-2 rounded-md"
             onClick={() => setSelectedImageIndex(null)}
           >
-            <X className="w-8 h-8" />
+            <XMarkIcon className="w-8 h-8" />
           </button>
 
           {/* Navigation Arrows */}
           <button 
-            className="absolute left-4 md:left-8 text-white hover:text-blue-400 transition-colors z-[60] bg-black/50 p-3 rounded-full"
+            className="absolute left-4 md:left-8 text-white hover:text-blue-400 transition-colors z-[60] bg-black/50 p-3 rounded-md"
             onClick={handlePrevImage}
           >
-            <ChevronLeft className="w-8 h-8 md:w-10 md:h-10" />
+            <ChevronLeftIcon className="w-8 h-8 md:w-10 md:h-10" />
           </button>
 
           <button 
-            className="absolute right-4 md:right-8 text-white hover:text-blue-400 transition-colors z-[60] bg-black/50 p-3 rounded-full"
+            className="absolute right-4 md:right-8 text-white hover:text-blue-400 transition-colors z-[60] bg-black/50 p-3 rounded-md"
             onClick={handleNextImage}
           >
-            <ChevronRight className="w-8 h-8 md:w-10 md:h-10" />
+            <ChevronRightIcon className="w-8 h-8 md:w-10 md:h-10" />
           </button>
 
           <div className="relative max-w-5xl w-full h-full flex flex-col items-center justify-center gap-4">
@@ -261,7 +272,7 @@ const Portfolio = () => {
               onClick={(e) => e.stopPropagation()}
             />
             
-            <div className="text-white text-center bg-black/50 px-6 py-2 rounded-full">
+            <div className="text-white text-center bg-black/50 px-6 py-2 rounded-md">
               <span className="font-medium">
                 {selectedImageIndex + 1} / {allImages.length}
               </span>

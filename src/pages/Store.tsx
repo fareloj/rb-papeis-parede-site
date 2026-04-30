@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ShoppingBag, ArrowRight, MessageCircle } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  ChatBubbleLeftRightIcon,
+  ShoppingBagIcon,
+} from '@heroicons/react/24/solid';
 import { Button } from '../components/ui/Button';
 import { supabase } from '../lib/supabase';
 
@@ -71,6 +75,11 @@ const Store = () => {
   }, []);
 
   const fetchProducts = async () => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       const { data, error } = await supabase
@@ -107,12 +116,13 @@ const Store = () => {
     : FALLBACK_CATEGORIES;
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 min-h-screen text-[15px] text-slate-700">
       {/* Hero Header */}
-      <div className="bg-blue-900 text-white py-20">
+      <div className="bg-blue-950 text-white py-16 sm:py-20">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold mb-4">Nossa Loja</h1>
-          <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-300">Loja digital</p>
+          <h1 className="text-3xl font-bold mb-4 sm:text-4xl">Materiais para completar o projeto</h1>
+          <p className="text-base leading-7 text-blue-100 max-w-2xl mx-auto sm:text-lg">
             Papéis de parede exclusivos e materiais de acabamento com a qualidade que você confia.
           </p>
         </div>
@@ -133,8 +143,8 @@ const Store = () => {
               <div key={idx} className="mb-16">
                   {typeof category.title === 'string' && category.title.toLowerCase().includes('papéis de parede') ? (
                     idx === firstPaperIndex ? (
-                      <h2 className="text-3xl font-bold text-gray-900 mb-10 border-l-4 border-blue-800 pl-4">
-                        papeis de parede
+                      <h2 className="text-2xl font-bold text-gray-900 mb-10 border-l-4 border-blue-800 pl-4 sm:text-3xl">
+                        Papéis de parede
                       </h2>
                     ) : null
                   ) : (
@@ -144,7 +154,7 @@ const Store = () => {
                   )}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {category.products.map((product: any) => (
-                    <div key={product.id} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group">
+                    <div key={product.id} className="bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 group">
                       <div className="relative overflow-hidden h-64 bg-gray-100 flex items-center justify-center p-4">
                         <img 
                           src={product.url_imagem} 
@@ -157,8 +167,8 @@ const Store = () => {
                             target="_blank" 
                             rel="noopener noreferrer"
                           >
-                            <Button variant="primary" className="flex items-center gap-2">
-                              <MessageCircle className="w-4 h-4" />
+                            <Button variant="whatsapp" className="flex items-center gap-2">
+                              <ChatBubbleLeftRightIcon className="w-4 h-4" />
                               Consultar no WhatsApp
                             </Button>
                           </a>
@@ -175,7 +185,7 @@ const Store = () => {
                             rel="noopener noreferrer"
                             className="text-amber-600 hover:text-amber-700 font-medium text-sm flex items-center gap-1"
                           >
-                            Consultar <ArrowRight className="w-4 h-4" />
+                            Consultar <ArrowRightIcon className="w-4 h-4" />
                           </a>
                         </div>
                       </div>
@@ -187,7 +197,7 @@ const Store = () => {
             })()}
 
             {/* Catalog Banner */}
-            <div className="mt-8 bg-amber-50 rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 border border-amber-100">
+            <div className="mt-8 bg-amber-50 rounded-lg p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 border border-amber-100">
               <div className="max-w-2xl">
                 <h2 className="text-3xl font-bold text-blue-900 mb-4">Atendimento Digital Personalizado</h2>
                 <p className="text-lg text-gray-700 mb-6">
@@ -199,14 +209,14 @@ const Store = () => {
                   target="_blank" 
                   rel="noopener noreferrer"
                 >
-                  <Button size="lg" className="bg-blue-900 text-white hover:bg-blue-800 flex items-center gap-2">
-                    <MessageCircle className="w-5 h-5" />
-                    Falar com Consultor via WhatsApp
+                  <Button variant="whatsapp" size="lg" className="flex items-center gap-2">
+                    <ChatBubbleLeftRightIcon className="w-5 h-5" />
+                    Falar com consultor via WhatsApp
                   </Button>
                 </a>
               </div>
               <div className="hidden md:block">
-                <ShoppingBag className="w-48 h-48 text-amber-200" strokeWidth={1} />
+                <ShoppingBagIcon className="w-48 h-48 text-amber-200" />
               </div>
             </div>
           </>

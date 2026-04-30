@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone } from 'lucide-react';
+import { Bars3Icon, PhoneIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { Button } from '../ui/Button';
 
 export const Header = () => {
@@ -10,7 +10,7 @@ export const Header = () => {
   const navigation = [
     { name: 'Início', href: '/' },
     { name: 'Serviços', href: '/servicos' },
-    { name: 'Portfolio', href: '/portfolio' },
+    { name: 'Portfólio', href: '/portfolio' },
     { name: 'Loja', href: '/loja' },
     { name: 'Contato', href: '/contato' },
   ];
@@ -18,22 +18,24 @@ export const Header = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <header className="bg-white shadow-sm sticky top-0 z-50">
+    <header className="bg-white/95 shadow-sm sticky top-0 z-50 backdrop-blur">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2">
-            <span className="text-2xl font-bold text-blue-800">RB <span className="text-amber-500">Papéis de Parede</span></span>
+          <Link to="/" className="flex min-w-0 items-center space-x-2">
+            <span className="text-xl font-bold tracking-tight text-blue-900 sm:text-2xl">
+              RB <span className="text-amber-500">Papéis de Parede</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className="hidden md:flex items-center space-x-7">
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
-                className={`text-sm font-medium transition-colors hover:text-blue-800 ${
-                  isActive(item.href) ? 'text-blue-800' : 'text-gray-600'
+                className={`relative py-2 text-sm font-semibold transition-colors hover:text-blue-800 ${
+                  isActive(item.href) ? 'text-blue-800 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:bg-amber-500' : 'text-gray-600'
                 }`}
               >
                 {item.name}
@@ -48,8 +50,8 @@ export const Header = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button variant="primary" size="sm" className="flex items-center gap-2">
-                <Phone className="w-4 h-4" />
+              <Button variant="whatsapp" size="sm" className="flex items-center gap-2">
+                <PhoneIcon className="w-4 h-4" />
                 <span>Orçamento Grátis</span>
               </Button>
             </a>
@@ -61,7 +63,7 @@ export const Header = () => {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="text-gray-600 hover:text-blue-800 focus:outline-none"
             >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
             </button>
           </div>
         </div>
@@ -92,8 +94,8 @@ export const Header = () => {
                 rel="noopener noreferrer"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <Button className="w-full flex items-center justify-center gap-2">
-                  <Phone className="w-4 h-4" />
+                <Button variant="whatsapp" className="w-full flex items-center justify-center gap-2">
+                  <PhoneIcon className="w-4 h-4" />
                   <span>Orçamento Grátis</span>
                 </Button>
               </a>
