@@ -18,7 +18,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       secondary: 'bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-sm hover:shadow-md',
       outline: 'border border-blue-800 text-blue-800 hover:bg-blue-50',
       ghost: 'text-gray-600 hover:bg-gray-100',
-      whatsapp: 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm hover:shadow-md',
+      whatsapp: 'bg-blue-700 text-white hover:bg-blue-800 shadow-sm hover:shadow-md',
     };
 
     const sizes = {

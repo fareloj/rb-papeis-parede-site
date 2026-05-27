@@ -61,8 +61,8 @@ const FALLBACK_PROJECTS = [
   }
 ];
 
-// Additional gallery photos for "See More"
-const GALLERY_PHOTOS = [
+// Fallback estático caso o banco esteja vazio
+const GALLERY_PHOTOS_FALLBACK = [
   '/portfolio/1.jpeg',
   '/portfolio/2.jpeg',
   '/portfolio/3.jpeg',
@@ -73,11 +73,12 @@ const GALLERY_PHOTOS = [
   '/portfolio/8.jpeg',
   '/portfolio/9.jpeg',
   '/portfolio/10.jpeg',
-  '/portfolio/11.jpeg'
+  '/portfolio/11.jpeg',
 ];
 
 const Portfolio = () => {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [galleryPhotos, setGalleryPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [isGalleryMode, setIsGalleryMode] = useState(false);
@@ -94,36 +95,39 @@ const Portfolio = () => {
 
     try {
       setLoading(true);
-      
-      // Fetch projects with their images
-      const { data: projectsData, error: projectsError } = await supabase
-        .from('projetos')
-        .select(`
-          *,
-          imagens_projetos (
-            url_imagem,
-            principal
-          )
-        `)
-        .eq('ativo', true);
 
-      if (projectsError) throw projectsError;
+      const [projectsRes, galeriaRes] = await Promise.all([
+        supabase
+          .from('projetos')
+          .select('*, imagens_projetos(url_imagem, principal)')
+          .eq('ativo', true),
+        supabase
+          .from('galeria_fotos')
+          .select('url_imagem')
+          .order('created_at', { ascending: false }),
+      ]);
 
-      // Transform data to match display format
-      const formattedProjects = projectsData?.map(p => ({
-        id: p.id,
-        titulo: p.titulo,
-        descricao: p.descricao,
-        categoria_id: p.categoria_id,
-        // Get first image or principal image
-        url_imagem: p.imagens_projetos?.find((img: any) => img.principal)?.url_imagem || 
-                   p.imagens_projetos?.[0]?.url_imagem || 
-                   'https://via.placeholder.com/400x300?text=Sem+Imagem'
-      })) || [];
+      if (!projectsRes.error) {
+        const formattedProjects = projectsRes.data?.map((p: any) => ({
+          id: p.id,
+          titulo: p.titulo,
+          descricao: p.descricao,
+          categoria_id: p.categoria_id,
+          url_imagem:
+            p.imagens_projetos?.find((img: any) => img.principal)?.url_imagem ||
+            p.imagens_projetos?.[0]?.url_imagem ||
+            '/portfolio/1.jpeg',
+        })) || [];
+        setProjects(formattedProjects);
+      }
 
-      setProjects(formattedProjects);
+      const dbPhotos = (!galeriaRes.error && galeriaRes.data)
+        ? galeriaRes.data.map((f: any) => f.url_imagem)
+        : [];
+      setGalleryPhotos([...dbPhotos, ...GALLERY_PHOTOS_FALLBACK]);
     } catch (error) {
       console.error('Error fetching data:', error);
+      setGalleryPhotos(GALLERY_PHOTOS_FALLBACK);
     } finally {
       setLoading(false);
     }
@@ -135,10 +139,9 @@ const Portfolio = () => {
     categoria_id: 'unknown'
   }));
 
-  // Create full list of images for the slider
   const allImages = [
     ...displayProjects.map(p => p.url_imagem),
-    ...GALLERY_PHOTOS
+    ...galleryPhotos,
   ];
 
   const handlePrevImage = (e: React.MouseEvent) => {

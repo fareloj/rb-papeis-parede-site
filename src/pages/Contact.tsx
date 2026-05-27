@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -24,17 +24,71 @@ const contactSchema = z.object({
 
 type ContactFormData = z.infer<typeof contactSchema>;
 
+const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com.br'];
+const RATE_LIMIT_KEY = 'rb_contact_count';
+const RATE_LIMIT_MAX = 2;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+
+function getRateLimitCount(): number {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_KEY);
+    if (!raw) return 0;
+    const { count, firstAt } = JSON.parse(raw);
+    if (Date.now() - firstAt > RATE_LIMIT_WINDOW_MS) {
+      localStorage.removeItem(RATE_LIMIT_KEY);
+      return 0;
+    }
+    return count ?? 0;
+  } catch { return 0; }
+}
+
+function incrementRateLimit(): number {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_KEY);
+    const prev = raw ? JSON.parse(raw) : null;
+    const firstAt = prev && Date.now() - prev.firstAt <= RATE_LIMIT_WINDOW_MS ? prev.firstAt : Date.now();
+    const count = (prev && Date.now() - prev.firstAt <= RATE_LIMIT_WINDOW_MS ? prev.count : 0) + 1;
+    localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify({ count, firstAt }));
+    return count;
+  } catch { return 1; }
+}
+
+function formatPhone(value: string) {
+  const d = value.replace(/\D/g, '').slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : '';
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
 const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [emailDispatchError, setEmailDispatchError] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailSuggestions, setEmailSuggestions] = useState<string[]>([]);
+  const [honeypot, setHoneypot] = useState('');
+  const [submitCount, setSubmitCount] = useState(() => getRateLimitCount());
+  const [showRateLimitMsg, setShowRateLimitMsg] = useState(false);
+  const isRateLimited = submitCount >= RATE_LIMIT_MAX;
   const whatsappNumber = '5511973920342';
   const contactEmail = 'contato@rbpapeis.com.br';
 
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<ContactFormData>({
+  const { register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
   });
+
+  const emailValue = watch('email') ?? '';
+
+  useEffect(() => {
+    const atIdx = emailValue.indexOf('@');
+    if (atIdx === -1) { setEmailSuggestions([]); return; }
+    const local = emailValue.slice(0, atIdx);
+    const partial = emailValue.slice(atIdx + 1).toLowerCase();
+    if (!local) { setEmailSuggestions([]); return; }
+    const matches = EMAIL_DOMAINS.filter((d) => d.startsWith(partial) && d !== partial);
+    setEmailSuggestions(matches.map((d) => `${local}@${d}`));
+  }, [emailValue]);
 
   const onSubmit = async (data: ContactFormData) => {
     setError(null);
@@ -70,6 +124,7 @@ const Contact = () => {
             tipo_servico: data.tipo_servico,
             metragem: data.metragem ?? null,
             mensagem: data.mensagem,
+            _hp: honeypot,
           },
         });
 
@@ -81,9 +136,9 @@ const Contact = () => {
       }
 
       setIsSuccess(true);
+      setSubmitCount(incrementRateLimit());
       reset();
-      
-      // Reset success message after 5 seconds
+
       setTimeout(() => setIsSuccess(false), 5000);
     } catch (err) {
       console.error('Error sending contact message:', err);
@@ -228,14 +283,30 @@ const Contact = () => {
                     />
                     {errors.nome && <p className="mt-1 text-sm text-red-500">{errors.nome.message}</p>}
                   </div>
-                  <div>
+                  <div className="relative">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
                     <input
                       {...register('email')}
-                      type="email"
+                      type="text"
+                      inputMode="email"
+                      autoComplete="off"
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
                       placeholder="seu@email.com"
+                      onBlur={() => setTimeout(() => setEmailSuggestions([]), 150)}
                     />
+                    {emailSuggestions.length > 0 && (
+                      <ul className="absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg overflow-hidden">
+                        {emailSuggestions.map((s) => (
+                          <li
+                            key={s}
+                            className="px-4 py-2 text-sm cursor-pointer hover:bg-blue-50 text-slate-700"
+                            onMouseDown={() => { setValue('email', s, { shouldValidate: true }); setEmailSuggestions([]); }}
+                          >
+                            {s}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
                   </div>
                 </div>
@@ -248,6 +319,11 @@ const Contact = () => {
                       type="tel"
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
                       placeholder="(11) 99999-9999"
+                      onChange={(e) => {
+                        const formatted = formatPhone(e.target.value);
+                        setValue('telefone', formatted, { shouldValidate: true });
+                        e.target.value = formatted;
+                      }}
                     />
                     {errors.telefone && <p className="mt-1 text-sm text-red-500">{errors.telefone.message}</p>}
                   </div>
@@ -289,6 +365,18 @@ const Contact = () => {
                   {errors.mensagem && <p className="mt-1 text-sm text-red-500">{errors.mensagem.message}</p>}
                 </div>
 
+                {/* Campo armadilha para bots — invisível para humanos */}
+                <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', opacity: 0, pointerEvents: 'none' }}>
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
+
                 {error && (
                   <div className="p-3 bg-red-50 text-red-700 text-sm rounded-md">
                     {error}
@@ -301,14 +389,40 @@ const Contact = () => {
                   </div>
                 )}
 
-                <Button 
-                  type="submit" 
-                  className="w-full flex items-center justify-center gap-2"
-                  disabled={isSubmitting}
-                >
-                  <EnvelopeIcon className="w-4 h-4" />
-                  {isSubmitting ? 'Enviando...' : 'Enviar por Email'}
-                </Button>
+                {isRateLimited ? (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowRateLimitMsg(true)}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-gray-300 text-gray-500 cursor-not-allowed text-sm font-medium"
+                    >
+                      <EnvelopeIcon className="w-4 h-4" />
+                      Enviar por Email
+                    </button>
+                    {showRateLimitMsg && (
+                      <p className="mt-2 text-sm text-center text-amber-700">
+                        Limite de envios atingido. Tente novamente mais tarde ou{' '}
+                        <a
+                          href={`https://wa.me/${whatsappNumber}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline font-medium"
+                        >
+                          fale pelo WhatsApp
+                        </a>.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <Button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2"
+                    disabled={isSubmitting}
+                  >
+                    <EnvelopeIcon className="w-4 h-4" />
+                    {isSubmitting ? 'Enviando...' : 'Enviar por Email'}
+                  </Button>
+                )}
               </form>
             )}
           </div>
