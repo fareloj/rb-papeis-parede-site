@@ -96,30 +96,10 @@ const Portfolio = () => {
     try {
       setLoading(true);
 
-      const [projectsRes, galeriaRes] = await Promise.all([
-        supabase
-          .from('projetos')
-          .select('*, imagens_projetos(url_imagem, principal)')
-          .eq('ativo', true),
-        supabase
-          .from('galeria_fotos')
-          .select('url_imagem')
-          .order('created_at', { ascending: false }),
-      ]);
-
-      if (!projectsRes.error) {
-        const formattedProjects = projectsRes.data?.map((p: any) => ({
-          id: p.id,
-          titulo: p.titulo,
-          descricao: p.descricao,
-          categoria_id: p.categoria_id,
-          url_imagem:
-            p.imagens_projetos?.find((img: any) => img.principal)?.url_imagem ||
-            p.imagens_projetos?.[0]?.url_imagem ||
-            '/portfolio/1.jpeg',
-        })) || [];
-        setProjects(formattedProjects);
-      }
+      const galeriaRes = await supabase
+        .from('galeria_fotos')
+        .select('url_imagem')
+        .order('created_at', { ascending: false });
 
       const dbPhotos = (!galeriaRes.error && galeriaRes.data)
         ? galeriaRes.data.map((f: any) => f.url_imagem)

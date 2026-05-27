@@ -17,7 +17,7 @@ interface Product {
 
 const Store = () => {
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading] = useState(false);
 
   const FALLBACK_CATEGORIES = [
     {
@@ -70,31 +70,6 @@ const Store = () => {
     }
   ];
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('produtos')
-        .select('*')
-        .eq('ativo', true);
-
-      if (error) throw error;
-      if (data && data.length > 0) setProducts(data);
-    } catch (error) {
-      console.error('Error fetching products:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Group products by category
   const groupedProducts = products.length > 0 
