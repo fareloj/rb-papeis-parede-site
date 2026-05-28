@@ -4,7 +4,6 @@ import {
   ArrowRightIcon,
   ChatBubbleLeftRightIcon,
   CheckCircleIcon,
-  StarIcon,
 } from '@heroicons/react/24/solid';
 import { Button } from '../components/ui/Button';
 
@@ -112,13 +111,6 @@ const Home = () => {
           </div>
           <div className="relative">
             <img src="/portfolio/3.jpeg" alt="Acabamento de instalação profissional" className="aspect-[4/3] w-full rounded-lg object-cover shadow-2xl" />
-            <div className="absolute bottom-4 left-4 rounded-lg bg-white p-5 text-blue-950 shadow-xl">
-              <div className="flex items-center gap-2">
-                <StarIcon className="h-5 w-5 text-amber-500" />
-                <span className="text-2xl font-bold">5.0</span>
-              </div>
-              <p className="mt-1 text-sm font-semibold">Avaliação dos clientes</p>
-            </div>
           </div>
         </div>
       </section>
