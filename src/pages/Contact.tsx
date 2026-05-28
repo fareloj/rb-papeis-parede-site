@@ -72,7 +72,7 @@ const Contact = () => {
   const [showRateLimitMsg, setShowRateLimitMsg] = useState(false);
   const isRateLimited = submitCount >= RATE_LIMIT_MAX;
   const whatsappNumber = '5511973920342';
-  const contactEmail = 'contato@rbpapeis.com.br';
+  const contactEmail = 'contato@rbpapeisdeparede.com.br';
 
   const { register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),

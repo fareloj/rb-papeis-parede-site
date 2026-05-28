@@ -59,7 +59,7 @@ export const Footer = () => {
               </li>
               <li className="flex items-start gap-3">
                 <EnvelopeIcon className="w-5 h-5 text-amber-500 mt-1" />
-                <span className="text-slate-300">contato@rbpapeis.com.br</span>
+                <span className="text-slate-300">contato@rbpapeisdeparede.com.br</span>
               </li>
               <li className="flex items-start gap-3">
                 <MapPinIcon className="w-5 h-5 text-amber-500 mt-1" />
