@@ -1,83 +1,82 @@
-# RB Papéis de Parede (Site)
+# RB Papéis de Parede — Site Institucional
 
-Site em React + Vite com formulário de contato integrado ao Supabase e envio de email por Edge Function.
+Site institucional para a **RB Papéis de Parede**, empresa de instalação profissional de papel de parede em São Paulo e região metropolitana.
 
-## Contato (Email sem abrir app)
+🌐 **[rbpapeisdeparede.com.br](https://rbpapeisdeparede.com.br)**
 
-- A página de contato salva a solicitação na tabela `orcamentos` (Supabase) e tenta enviar um email via Edge Function `send-contact-email`.
-- O WhatsApp continua disponível como alternativa prioritária.
-
-### Configurar Edge Function (Supabase)
-
-Pré-requisitos:
-- Projeto Supabase criado
-- Tabelas/migrations aplicadas (inclui `orcamentos`)
-- Supabase CLI instalada na sua máquina
-
-1) Criar/usar o arquivo `supabase/config.toml` (já está no repositório) com:
-   - `[functions.send-contact-email]`
-   - `verify_jwt = false` (necessário para funcionar sem login)
-
-2) Definir variáveis de ambiente da Function no painel do Supabase (Edge Functions → Secrets):
-   - `RESEND_API_KEY`: chave da Resend
-   - `CONTACT_TO_EMAIL`: email que vai receber (ex: `contato@rbpapeis.com.br`)
-   - `CONTACT_FROM_EMAIL`: remetente válido/verificado na Resend
-
-3) Deploy da function:
-   - `supabase functions deploy send-contact-email`
-
-Observação: se a function não estiver deployada ou sem secrets, o site continua registrando o orçamento e mostra um aviso de que o email pode estar indisponível.
-## visualização do site
-
-- https://rbpapeisdeparede.vercel.app/
+---
 
 ## Stack
 
-- React + Vite + TypeScript
-- Tailwind CSS
-- Supabase (DB + Edge Functions)
+- **Frontend**: React 18 + TypeScript + Tailwind CSS + Vite
+- **Backend**: Supabase (banco de dados, autenticação, edge functions)
+- **Email**: Resend com domínio próprio verificado
+- **Hospedagem**: Vercel (deploy automático via GitHub)
+- **Domínio**: registro.br
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+---
+
+## Páginas
+
+| Rota | Descrição |
+|------|-----------|
+| `/` | Home com hero, serviços e CTA |
+| `/servicos` | Detalhes dos serviços oferecidos |
+| `/portfolio` | Galeria de trabalhos realizados |
+| `/loja` | Loja digital com produtos e orçamento via WhatsApp |
+| `/contato` | Formulário de contato com envio de email |
+| `/admin` | Painel administrativo (acesso restrito) |
+
+---
+
+## Funcionalidades
+
+- Formulário de contato com envio de email via Resend
+- Rate limiting por IP (2/hora, 5/dia)
+- Honeypot anti-spam
+- Validação de email com Abstract API
+- Painel admin com upload de fotos para o portfólio
+- SEO completo: meta tags, Open Graph, JSON-LD LocalBusiness
+- HTTPS com certificado automático via Vercel
+
+---
+
+## Variáveis de Ambiente
+
+```env
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
+VITE_SITE_URL=
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Supabase Edge Function Secrets
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  extends: [
-    // other configs...
-    // Enable lint rules for React
-    reactX.configs['recommended-typescript'],
-    // Enable lint rules for React DOM
-    reactDom.configs.recommended,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
 ```
+RESEND_API_KEY=
+CONTACT_TO_EMAIL=
+CONTACT_FROM_EMAIL=
+ABSTRACT_API_KEY=
+```
+
+---
+
+## Rodar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+---
+
+## Deploy
+
+Push para `main` dispara deploy automático na Vercel.
+
+```bash
+git push origin main
+```
+
+---
+
+Desenvolvido por **Daniel Ceragioli**
