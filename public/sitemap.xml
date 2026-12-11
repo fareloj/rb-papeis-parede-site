@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://rbpapeisdeparede/</loc>
+    <loc>https://rbpapeisdeparede.com.br/</loc>
   </url>
   <url>
-    <loc>https://rbpapeisdeparede/servicos</loc>
+    <loc>https://rbpapeisdeparede.com.br/servicos</loc>
   </url>
   <url>
-    <loc>https://rbpapeisdeparede/portfolio</loc>
+    <loc>https://rbpapeisdeparede.com.br/portfolio</loc>
   </url>
   <url>
-    <loc>https://rbpapeisdeparede/loja</loc>
+    <loc>https://rbpapeisdeparede.com.br/loja</loc>
   </url>
   <url>
-    <loc>https://rbpapeisdeparede/contato</loc>
+    <loc>https://rbpapeisdeparede.com.br/experimentar</loc>
+  </url>
+  <url>
+    <loc>https://rbpapeisdeparede.com.br/contato</loc>
   </url>
 </urlset>
 

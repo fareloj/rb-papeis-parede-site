@@ -11,6 +11,7 @@ export const Header = () => {
     { name: 'Início', href: '/' },
     { name: 'Serviços', href: '/servicos' },
     { name: 'Portfólio', href: '/portfolio' },
+    { name: 'Experimentar', href: '/experimentar' },
     { name: 'Loja', href: '/loja' },
     { name: 'Contato', href: '/contato' },
   ];
@@ -29,11 +30,12 @@ export const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-7">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7" aria-label="Navegação principal">
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
                 className={`relative py-2 text-sm font-semibold transition-colors hover:text-blue-800 ${
                   isActive(item.href) ? 'text-blue-800 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:bg-amber-500' : 'text-gray-600'
                 }`}
@@ -44,7 +46,7 @@ export const Header = () => {
           </nav>
 
           {/* CTA Button */}
-          <div className="hidden md:flex items-center">
+          <div className="hidden lg:flex items-center">
             <a 
               href="https://wa.me/5511973920342?text=Olá, Robson! Gostaria de solicitar um orçamento."
               target="_blank"
@@ -58,10 +60,12 @@ export const Header = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-blue-800 focus:outline-none"
+              aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={isMenuOpen}
+              className="min-h-11 min-w-11 grid place-items-center text-gray-600 hover:text-blue-800 focus-visible:outline-blue-800"
             >
               {isMenuOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
             </button>
@@ -71,12 +75,13 @@ export const Header = () => {
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-t">
+        <nav className="lg:hidden bg-white border-t" aria-label="Navegação principal">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
                   isActive(item.href)
                     ? 'bg-blue-50 text-blue-800'
@@ -101,7 +106,7 @@ export const Header = () => {
               </a>
             </div>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

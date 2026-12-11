@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rbpapeisdeparede/sitemap.xml
+Sitemap: https://rbpapeisdeparede.com.br/sitemap.xml
 

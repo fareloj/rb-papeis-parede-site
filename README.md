@@ -24,6 +24,7 @@ Site institucional para a **RB Papéis de Parede**, empresa de instalação prof
 | `/servicos` | Detalhes dos serviços oferecidos |
 | `/portfolio` | Galeria de trabalhos realizados |
 | `/loja` | Loja digital com produtos e orçamento via WhatsApp |
+| `/experimentar` | Simulador das estampas da loja em uma sala 3D |
 | `/contato` | Formulário de contato com envio de email |
 | `/admin` | Painel administrativo (acesso restrito) |
 

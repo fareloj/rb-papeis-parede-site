@@ -41,6 +41,9 @@ export const Footer = () => {
                 <Link to="/portfolio" className="text-slate-300 hover:text-white transition-colors">Portfólio</Link>
               </li>
               <li>
+                <Link to="/experimentar" className="text-slate-300 hover:text-white transition-colors">Experimentar</Link>
+              </li>
+              <li>
                 <Link to="/loja" className="text-slate-300 hover:text-white transition-colors">Loja</Link>
               </li>
               <li>
@@ -58,8 +61,8 @@ export const Footer = () => {
                 <span className="text-slate-300">(11) 97392-0342</span>
               </li>
               <li className="flex items-start gap-3">
-                <EnvelopeIcon className="w-5 h-5 text-amber-500 mt-1" />
-                <span className="text-slate-300">contato@rbpapeisdeparede.com.br</span>
+                <EnvelopeIcon className="w-5 h-5 shrink-0 text-amber-500 mt-1" />
+                <span className="min-w-0 break-words text-slate-300">contato@rbpapeisdeparede.com.br</span>
               </li>
               <li className="flex items-start gap-3">
                 <MapPinIcon className="w-5 h-5 text-amber-500 mt-1" />

@@ -1,0 +1,63 @@
+.experiment {
+  --paper: #f8f7f1;
+  --ink: #191a22;
+  --muted: #4c4d57;
+  --blue: #2538cf;
+  --dark-blue: #182695;
+  --peach: #ffb89f;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.experiment-inner { width: min(100% - 104px, 1392px); margin-inline: auto; padding-block: 36px 48px; }
+.experiment-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 258px); align-items: end; gap: 26px; margin-bottom: 28px; }
+.experiment-intro h1 { font-size: clamp(46px, 6.6vw, 93px); line-height: 1; letter-spacing: -.04em; font-weight: 750; }
+.experiment-intro h1 span { color: var(--blue); }
+.experiment-intro p { color: var(--muted); line-height: 1.5; }
+.experiment-studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(228px, 274px); border: 1px solid var(--blue); background: var(--blue); color: white; }
+.experiment-room { position: relative; isolation: isolate; min-width: 0; aspect-ratio: 1280 / 790; overflow: hidden; background: #d8d2c9; }
+.experiment-room img, .experiment-room canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.experiment-room canvas { mix-blend-mode: multiply; }
+.experiment-room figcaption { position: absolute; bottom: 13px; left: 14px; padding: 6px 10px; background: var(--paper); color: var(--ink); font-size: 11px; font-weight: 700; }
+.experiment-controls { display: flex; flex-direction: column; min-width: 0; gap: 14px; padding: 22px 16px 15px; }
+.experiment-controls h2 { font-size: 24px; line-height: 1.1; letter-spacing: -.025em; font-weight: 750; }
+.experiment-patterns { display: grid; gap: 7px; }
+.experiment-pattern { display: grid; grid-template-columns: 46px minmax(0, 1fr) 14px; align-items: center; gap: 9px; min-height: 51px; padding: 4px 7px 4px 4px; border: 1px solid #a9b3ff; text-align: left; font-size: 13px; font-weight: 700; }
+.experiment-pattern:hover { background: var(--dark-blue); }
+.experiment-pattern[aria-pressed="true"] { background: var(--paper); color: var(--blue); border-color: var(--paper); }
+.experiment-pattern img { width: 46px; height: 42px; object-fit: cover; background: #d8d2c9; }
+.experiment-dot { display: grid; width: 12px; height: 12px; place-items: center; border: 1px solid currentColor; border-radius: 50%; }
+.experiment-pattern[aria-pressed="true"] .experiment-dot::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.experiment-status { color: #fff; font-size: 13px; }
+.experiment-actions { display: grid; gap: 7px; margin-top: auto; }
+.experiment-actions svg { width: 16px; height: 16px; flex: none; }
+.experiment-replay, .experiment-quote { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 5px 0; font-size: 13px; font-weight: 700; text-align: left; }
+.experiment-replay { text-decoration: underline; text-underline-offset: 4px; }
+.experiment-quote { justify-content: space-between; background: var(--peach); color: var(--ink); padding: 7px 12px; }
+.experiment-quote:hover { background: white; }
+.experiment-controls :focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
+.experiment-note { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-top: 20px; color: var(--muted); font-size: 14px; }
+.experiment-note a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1090px) {
+  .experiment-inner { width: calc(100% - 56px); }
+  .experiment-studio { grid-template-columns: minmax(0, 1fr) 226px; }
+  .experiment-controls { padding-top: 15px; }
+}
+
+@media (max-width: 760px) {
+  .experiment-inner { width: calc(100% - 32px); padding-block: 23px 32px; }
+  .experiment-intro, .experiment-studio { grid-template-columns: 1fr; }
+  .experiment-intro { gap: 12px; margin-bottom: 17px; }
+  .experiment-intro h1 { font-size: clamp(39px, 10vw, 68px); }
+  .experiment-intro p { max-width: 38ch; font-size: 15px; }
+  .experiment-room figcaption { bottom: 8px; left: 8px; padding: 5px 7px; font-size: 10px; }
+  .experiment-controls { padding: 13px 10px 11px; gap: 10px; }
+  .experiment-controls h2 { font-size: 20px; }
+  .experiment-patterns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .experiment-pattern { grid-template-columns: minmax(0, 1fr) 12px; gap: 5px; }
+  .experiment-pattern img { grid-column: 1 / -1; width: 100%; height: 28px; }
+  .experiment-pattern span { font-size: 12px; }
+  .experiment-actions { grid-template-columns: 1fr 1fr; align-items: center; }
+  .experiment-note { flex-direction: column; gap: 8px; }
+}
